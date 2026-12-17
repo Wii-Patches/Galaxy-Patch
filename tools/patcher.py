@@ -1,4 +1,5 @@
 """Apply the selected patches to one main.dol."""
+
 import os
 import sys
 
@@ -8,7 +9,7 @@ import features
 from ops import apply_static
 from regions import REGIONS
 
-ORDER = ('cc', 'gc')
+ORDER = ("cc", "gc")
 
 
 def detect_region(dol):
@@ -30,25 +31,25 @@ def status(dol, region):
             continue
         f = features.load(name, region)
         if f.is_applied(dol):
-            out[name] = 'patched'
+            out[name] = "patched"
         elif not f.check_pristine(dol):
-            out[name] = 'clean'
+            out[name] = "clean"
         else:
-            out[name] = 'mismatch'
+            out[name] = "mismatch"
     return out
 
 
 def patch(dol, region, which):
     """Patch `dol` (a dol.Dol) in place with the features named in `which`."""
     which_set = list(which)
-    if 'gc' in which_set and 'cc' not in which_set:
-        cc_f = features.load('cc', region)
+    if "gc" in which_set and "cc" not in which_set:
+        cc_f = features.load("cc", region)
         if not cc_f.is_applied(dol):
-            which_set.insert(0, 'cc')
+            which_set.insert(0, "cc")
 
     feats = [features.load(n, region) for n in ORDER if n in which_set]
     if not feats:
-        raise ValueError('nothing selected')
+        raise ValueError("nothing selected")
     apply_static(dol, feats)
     return [f.title for f in feats]
 
@@ -60,18 +61,19 @@ def patch_file(src, dst, region, which):
     return done
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description='Patch a Super Mario Galaxy main.dol')
-    ap.add_argument('src')
-    ap.add_argument('dst')
-    ap.add_argument('--region', choices=sorted(REGIONS), help='default: detect')
+
+    ap = argparse.ArgumentParser(description="Patch a Super Mario Galaxy main.dol")
+    ap.add_argument("src")
+    ap.add_argument("dst")
+    ap.add_argument("--region", choices=sorted(REGIONS), help="default: detect")
     for n in ORDER:
-        ap.add_argument('--' + n, action='store_true', help=features.TITLES[n])
+        ap.add_argument("--" + n, action="store_true", help=features.TITLES[n])
     a = ap.parse_args()
     d = Dol(a.src)
     reg = a.region or detect_region(d)
     if not reg:
-        sys.exit('could not identify this main.dol; pass --region')
+        sys.exit("could not identify this main.dol; pass --region")
     which = [n for n in ORDER if getattr(a, n)] or list(ORDER)
-    print(reg, REGIONS[reg]['label'], '->', ', '.join(patch_file(a.src, a.dst, reg, which)))
+    print(reg, REGIONS[reg]["label"], "->", ", ".join(patch_file(a.src, a.dst, reg, which)))

@@ -139,7 +139,9 @@ def run_patch(image_path, log, done, which=("cc", "gc"), ios=None):
             else:
                 shutil.copyfile(image_path, backup)
                 log("  backed up original -> %s" % os.path.basename(backup))
-            shutil.move(staged, image_path)
+            # Same folder, so swap the files. shutil.move would fall back to copying over the
+            # disc on Windows, which can fail halfway.
+            os.replace(staged, image_path)
             log("done: patched in place, %s" % os.path.basename(image_path))
             done(True, image_path)
     except Exception as e:

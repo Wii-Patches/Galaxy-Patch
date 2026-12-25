@@ -19,6 +19,10 @@ from disc_ids import match_disc_id
 from regions import REGIONS
 
 
+# Windows can still hold a file in the temporary folder; failing to delete it must not fail the patch.
+CLEANUP = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+
+
 def find_wit():
     """A wit bundled with this app (PyInstaller build) wins over PATH."""
     name = "wit.exe" if os.name == "nt" else "wit"
@@ -60,7 +64,7 @@ def run_patch(image_path, log, done, which=("cc", "gc"), ios=None):
         fmt = "--iso" if image_path.lower().endswith(".iso") else "--wbfs"
 
         tmp_dir = os.path.dirname(os.path.abspath(image_path))
-        with tempfile.TemporaryDirectory(prefix="smg_patch_", dir=tmp_dir) as tmp:
+        with tempfile.TemporaryDirectory(prefix="smg_patch_", dir=tmp_dir, **CLEANUP) as tmp:
             tmp = os.path.realpath(tmp)  # no 8.3 short names for wit
             fst = os.path.join(tmp, "fst")
             log("extracting %s..." % os.path.basename(image_path))
